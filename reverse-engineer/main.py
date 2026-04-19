@@ -57,11 +57,12 @@ from bs4 import BeautifulSoup
 import re
 import jwt
 
-host = f'watch.dropout.tv'
-baseUrl = f'https://{host}/'
+dropoutHost = f'watch.dropout.tv'
+baseUrl = f'https://{dropoutHost}/'
 loginUrl = f'{baseUrl}login'
 logoutUrl = f'{baseUrl}logout'
 aVideoUrl = f'{baseUrl}parlor-room/season:1/videos/wavelength'
+embedVhxHost = f'embed.vhx.tv'
 
 header_user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/65.0.3325.181 Safari/537.36'
 header_accept_language = 'en-US,en;q=0.9'
@@ -92,7 +93,7 @@ def logout(session: requests.Session, csrfToken: str):
   logger.info('LOGGING OUT')
   formdata = f'authenticity_token={urllib.parse.quote_plus(csrfToken)}'
   headers = {
-    'Host': host,
+    'Host': dropoutHost,
     'User-Agent': header_user_agent,
     'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
@@ -106,7 +107,7 @@ def logout(session: requests.Session, csrfToken: str):
 def login(session: requests.Session, email, password) -> Tuple[Optional[str], str]:
    # VISIT SIGN-IN PAGE
   headers = {
-    'Host': host,
+    'Host': dropoutHost,
     'User-Agent': header_user_agent,
     'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
@@ -126,7 +127,7 @@ def login(session: requests.Session, email, password) -> Tuple[Optional[str], st
   formdata = to_login_form_data(email, password, authenticity_token, utf8)
 
   headers = {
-    'Host': host,
+    'Host': dropoutHost,
     'User-Agent': header_user_agent,
     'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
@@ -153,7 +154,7 @@ def get_video_iframe_from_text(text: str) -> None | str:
   """
   Search for the iframe with title='Video Player'
   """
-  match = re.search(r'"(https:\/\/embed\.vhx\.tv\/videos\/\S+)"', text)
+  match = re.search(r'"(https:\/\/embed\.vhx\.tv\/videos\/\S*api=1\S*)"', text)
   url = match.group(1) if match else None
   if not isinstance(url, str):
     logger.error("Video HTML does not have embed.vhx.tv video url")
@@ -168,23 +169,24 @@ def play_video(session: requests.Session):
 
   # VISIT SPECIFIC VIDEO PAGE
   headers = {
-    'Host': host,
+    'Host': dropoutHost,
     'User-Agent': header_user_agent,
     'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
     'Referer': baseUrl,
   }
   r = session.get(aVideoUrl, headers=headers)
-  logger.debug(f'GET {loginUrl}\nRETURNED\n\tHEADERS: {r.headers}')
+  logger.debug(f'GET {aVideoUrl}\nRETURNED\n\tHEADERS: {r.headers}')
 
   iframeUrl = get_video_iframe_from_text(r.text)
   if not iframeUrl:
     # log response body on error
-    logger.debug(f'GET {loginUrl}\nRETURNED BODY: {r.text}')
+    logger.debug(f'GET {aVideoUrl}\nRETURNED BODY: {r.text}')
     return
 
-  # CALL IFRAME
+  # CALL EMBED VHX TV
   headers = {
+    'Host': embedVhxHost,
     'User-Agent': header_user_agent,
     'Accept': 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': header_accept_language,
@@ -204,7 +206,8 @@ if __name__ == "__main__":
 
   try:
     windowToken, csrfToken = login(session, args.email, args.password)
-    play_video(session)
+    iframeSession = requests.Session()
+    play_video(iframeSession)
 
   finally:
     logger.info(">>>>>>> Running clean-up <<<<<<<")
