@@ -23,6 +23,7 @@
   <xs:complexType name="requirement">
     <xs:attribute name="addon" type="xs:string" use="required"/>
     <xs:attribute name="version" type="xs:string" use="required"/>
+    <xs:attribute name="optional" type="xs:boolean" use="optional"/>
   </xs:complexType>
 
   <xs:complexType name="extensionType">
