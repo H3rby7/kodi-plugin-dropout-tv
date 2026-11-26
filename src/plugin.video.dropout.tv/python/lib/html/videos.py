@@ -8,7 +8,7 @@ from typing import Tuple, Optional, List, TypedDict
 from bs4 import BeautifulSoup
 
 from ..constants import PluginConstants
-from ..auth.profile import is_profile_pick_page, select_profile
+from ..auth.profile import is_profile_pick_page, needs_profile_selection, select_profile
 
 EMBED_ORIGIN = 'https://embed.vhx.tv'
 
@@ -22,7 +22,7 @@ def get_video(constants: PluginConstants, session: requests.Session, droupoutHre
   """
   Resolve a dropout.tv video page to a playable stream.
 
-  1. GET the dropout.tv video page (select a profile, if redirected to the profile picker)
+  1. GET the dropout.tv video page (select the configured profile, if needed)
   2. GET the embed.vhx.tv iframe from the page -> contains 'OTTData.config_url'
   3. GET the player.vimeo.com config -> contains the signed HLS urls
 
@@ -31,8 +31,8 @@ def get_video(constants: PluginConstants, session: requests.Session, droupoutHre
   ### 1. dropout.tv video page ###
   logger.debug(f"Calling: {droupoutHref}")
   r = session.get(droupoutHref, headers={'Referer': f'https://{constants.url_host_web_app}/'})
-  if is_profile_pick_page(r):
-    err = select_profile(constants, session, r.text)
+  if needs_profile_selection(constants, r):
+    err = select_profile(constants, session, r.text if is_profile_pick_page(r) else None)
     if err:
       return err, None
     logger.debug(f"Calling again after profile selection: {droupoutHref}")

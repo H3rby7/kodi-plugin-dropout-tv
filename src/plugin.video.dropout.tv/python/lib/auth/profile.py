@@ -2,10 +2,12 @@ from ..logger import getLogger
 logger = getLogger(__name__)
 
 import requests
+import xbmcplugin
 from typing import Optional
 from bs4 import BeautifulSoup
 
 from ..constants import PluginConstants
+from ..fs import load_selected_profile, store_selected_profile
 
 PROFILE_PICK_PATH = '/profile/pick'
 
@@ -16,20 +18,51 @@ def is_profile_pick_page(r: requests.Response) -> bool:
   """
   return PROFILE_PICK_PATH in r.url
 
-def select_profile(constants: PluginConstants, session: requests.Session, pick_page_html: str, profile_index: int = 0) -> Optional[str]:
+def get_profile_index(constants: PluginConstants) -> int:
   """
-  Select a profile for the current (logged in) session, like the profile picker web app does.
+  Profile index from the settings.
 
-  Profile '0' is the account owner's profile.
+  The setting is 1-based (position in the 'Who is watching?' picker), the API is 0-based.
+  """
+  setting = xbmcplugin.getSetting(constants.addon_handle, 'profile').strip()
+  try:
+    return max(int(setting) - 1, 0)
+  except ValueError:
+    return 0
+
+def needs_profile_selection(constants: PluginConstants, r: requests.Response) -> bool:
+  """
+  True, if the response is the profile picker or the session uses a different profile than configured.
+  """
+  if is_profile_pick_page(r):
+    return True
+  selected = load_selected_profile(constants)
+  if selected != get_profile_index(constants):
+    logger.info(f"Session uses profile index {selected}, but settings want {get_profile_index(constants)}")
+    return True
+  return False
+
+def select_profile(constants: PluginConstants, session: requests.Session, pick_page_html: Optional[str] = None) -> Optional[str]:
+  """
+  Select the configured profile for the current (logged in) session, like the profile picker web app does.
+
+  pick_page_html: HTML of the '/profile/pick' page if already at hand, it is requested otherwise.
 
   Returns: ERR or None
   """
+  baseUrl = f'https://{constants.url_host_web_app}'
+  if pick_page_html is None:
+    r = session.get(f'{baseUrl}{PROFILE_PICK_PATH}')
+    if not r.ok:
+      return f"Profile picker page returned status {r.status_code}"
+    pick_page_html = r.text
+
   soup = BeautifulSoup(pick_page_html, "html.parser")
   csrf_meta = soup.select_one("meta[name='csrf-token']")
   if not csrf_meta or not csrf_meta.get("content"):
     return "Profile picker page does not contain a csrf-token"
 
-  baseUrl = f'https://{constants.url_host_web_app}'
+  profile_index = get_profile_index(constants)
   logger.info(f"Selecting profile with index {profile_index}")
   r = session.post(
     f'{baseUrl}/profile/login',
@@ -41,6 +74,11 @@ def select_profile(constants: PluginConstants, session: requests.Session, pick_p
       'Referer': f'{baseUrl}{PROFILE_PICK_PATH}',
     },
   )
+  if r.status_code == 404:
+    return f"Profile {profile_index + 1} does not exist, check the addon settings"
   if not r.ok:
-    return f"Selecting profile failed with status {r.status_code}"
+    # e.g. PIN locked profiles are not supported
+    return f"Selecting profile {profile_index + 1} failed with status {r.status_code}"
+
+  store_selected_profile(constants, profile_index)
   return None

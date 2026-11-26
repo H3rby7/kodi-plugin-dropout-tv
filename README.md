@@ -1,11 +1,22 @@
 # Dropout TV Kodi Plugin
 
-This is a work in progress attempt to create a
-[KODI TV](https://kodi.tv/)
-plugin allowing to watch
-[Dropout TV](https://watch.dropout.tv/help).
+A [Kodi](https://kodi.tv/) plugin to watch [Dropout TV](https://watch.dropout.tv/help).
 
-Requires a valid subscription to droput.tv
+Requires a valid subscription to dropout.tv.
+
+## Features
+
+- Browse featured items, series and seasons
+- Play videos (HLS)
+- Choose which dropout.tv profile to watch with (addon settings, PIN locked profiles are not supported)
+
+## Installation
+
+1. Create the zip with `zip_to_homedir.bat` (Kodi caches the zip, restart Kodi after each change)
+2. In Kodi: *Add-ons* > *Install from zip file*
+3. Enter email and password in the addon settings
+4. Recommended: install *InputStream Adaptive* (*Add-ons* > *Install from repository* > *VideoPlayer InputStream*).
+   Without it, Kodi's built-in player is used.
 
 # Developing
 

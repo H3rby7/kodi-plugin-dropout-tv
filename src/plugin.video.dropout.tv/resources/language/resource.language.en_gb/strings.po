@@ -32,6 +32,14 @@ msgctxt "#32012"
 msgid "Password"
 msgstr ""
 
+msgctxt "#32013"
+msgid "Profile"
+msgstr ""
+
+msgctxt "#32014"
+msgid "Which profile to watch with: its position in the 'Who is watching?' picker on dropout.tv (1 = first profile). PIN locked profiles are not supported."
+msgstr ""
+
 msgctxt "#32091"
 msgid "Minimum Log Level"
 msgstr ""
@@ -50,6 +58,10 @@ msgstr ""
 
 msgctxt "#32095"
 msgid "Token Store File Path"
+msgstr ""
+
+msgctxt "#32096"
+msgid "Selected Profile File Path"
 msgstr ""
 
 msgctxt "#32901"
