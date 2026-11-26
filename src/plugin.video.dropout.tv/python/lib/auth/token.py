@@ -36,16 +36,20 @@ def is_token_valid_login(token: str) -> bool:
     logger.debug(f"Token invalid")
   return False
 
-def get_bearer_token(constants: PluginConstants, session: requests.Session) -> Tuple[Optional[str], str]:
+def get_bearer_token(constants: PluginConstants, session: requests.Session, require_web_session: bool = False) -> Tuple[Optional[str], str]:
   """
   Wrapper to get Bearer Token.
 
   Uses existing session from FS - Logs back in if necessary
+
+  require_web_session: skip the stored token and make sure the session cookies are logged in
+  (needed for scraping web pages, e.g. videos)
   """
   ### ATTEMPT 1 -> Load existing token from filesystem ###
-  token = load_token(constants)
-  if token and is_token_valid_login(token):
-    return None, token
+  if not require_web_session:
+    token = load_token(constants)
+    if token and is_token_valid_login(token):
+      return None, token
 
   ### ATTEMPT 2 -> Use existing session, take browse page window token ###
   logger.info(f"GET Browse page to get session cookies...")

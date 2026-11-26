@@ -10,9 +10,6 @@ from ..constants import PluginConstants
 from ..html import get_window_token
 from .credentials import get_credentials
 
-header_user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/65.0.3325.181 Safari/537.36'
-header_accept_language = 'en-US,en;q=0.9'
-
 def to_login_form_data(email: str, password: str, authenticity_token: str, utf8: str) -> str:
   emailEncoded = urllib.parse.quote_plus(email)
   passwordEncoded = urllib.parse.quote_plus(password)
@@ -34,9 +31,6 @@ def login(constants: PluginConstants, session: requests.Session) -> Tuple[Option
 
   # VISIT SIGN-IN PAGE
   headers = {
-    'Host': host,
-    'User-Agent': header_user_agent,
-    'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
     'Referer': baseUrl,
   }
@@ -53,17 +47,14 @@ def login(constants: PluginConstants, session: requests.Session) -> Tuple[Option
   formdata = to_login_form_data(email, password, authenticity_token, utf8)
 
   headers = {
-    'Host': host,
-    'User-Agent': header_user_agent,
-    'Accept-Language': header_accept_language,
     'Upgrade-Insecure-Requests': '1',
-    'Origin': baseUrl,
+    'Origin': f'https://{host}',
     'Referer': loginUrl,
     "Content-Type": 'application/x-www-form-urlencoded',
     "Accept": 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
   }
   r = session.post(loginUrl, headers=headers, data=formdata)
-  # Should redirect to /browse
+  # Should redirect to /profile/pick (or /browse)
   logger.debug(f'POST {loginUrl}\nREDIRECTED to {r.url} and\nRETURNED\n\tHEADERS: {r.headers}\nBODY:\n {r.text}')
   # that page then contains window.TOKEN as expected for 'after login'...
   return get_window_token(constants, r.text)

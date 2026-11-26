@@ -8,4 +8,6 @@ class BearerAuth(AuthBase):
     self.token = token
   def __call__(self, r):
     r.headers["authorization"] = "Bearer " + self.token
+    # The session defaults to an HTML 'Accept' header (needed for watch.dropout.tv)
+    r.headers["Accept"] = "application/json"
     return r

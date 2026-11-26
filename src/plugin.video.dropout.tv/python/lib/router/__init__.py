@@ -1,13 +1,13 @@
 from ..logger import getLogger
 logger = getLogger(__name__)
 
-import requests
 import xbmcgui
 import xbmcplugin
 from urllib.parse import parse_qs
 
 from ..constants import PluginConstants
-from ..fs import load_cookies_to_session
+from ..fs import store_cookies_from_session
+from ..session import create_session
 from ..auth import get_bearer_token
 from ..api import get_featured_items, get_collection
 from ..html.videos import get_video
@@ -28,22 +28,27 @@ def resolve_route(constants: PluginConstants):
   return show_featured(constants)
 
 def get_and_play_video(constants: PluginConstants, droupoutHref: str):
-  session = requests.Session()
-  load_cookies_to_session(constants, session)
+  session = create_session(constants)
 
-  logger.info(f"Getting Video: {droupoutHref}")
-  err, videoUrl = get_video(constants, session, droupoutHref)
-  if err:
+  # Ensures the session is logged in (logs in again if necessary)
+  stream = None
+  err, _ = get_bearer_token(constants, session, require_web_session=True)
+  if not err:
+    logger.info(f"Getting Video: {droupoutHref}")
+    err, stream = get_video(constants, session, droupoutHref)
+  if err or not stream:
     logger.error(f"Error Playing Video: '{err}'")
+    xbmcgui.Dialog().notification('Dropout TV', f'Could not play video: {err}', xbmcgui.NOTIFICATION_ERROR)
     xbmcplugin.setResolvedUrl(constants.addon_handle, False, xbmcgui.ListItem())
     return
 
-  success, listItem = play_video(constants, videoUrl)
+  # Persist cookies, e.g. the selected profile
+  store_cookies_from_session(constants, session)
+  success, listItem = play_video(constants, stream)
   xbmcplugin.setResolvedUrl(constants.addon_handle, success, listItem)
 
 def show_featured(constants: PluginConstants):
-  session = requests.Session()
-  load_cookies_to_session(constants, session)
+  session = create_session(constants)
   err, bearerToken = get_bearer_token(constants, session)
 
   if err:
@@ -60,8 +65,7 @@ def show_featured(constants: PluginConstants):
   xbmcplugin.endOfDirectory(constants.addon_handle, cacheToDisc=False)
 
 def show_collection(constants: PluginConstants, id: int):
-  session = requests.Session()
-  load_cookies_to_session(constants, session)
+  session = create_session(constants)
   err, bearerToken = get_bearer_token(constants, session)
 
   if err:
