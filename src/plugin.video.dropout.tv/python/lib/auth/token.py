@@ -16,6 +16,15 @@ from ..constants import PluginConstants
 from ..html import get_window_token
 from ..fs import store_cookies_from_session, load_token, store_token
 
+def get_token_contents(token: str) -> Optional["TokenContents"]:
+  """
+  Decode the JWT token (without verification), returns None if it cannot be decoded.
+  """
+  try:
+    return cast(TokenContents, jwt.decode(token, options={"verify_signature": False, "verify_exp": False}))
+  except jwt.InvalidTokenError:
+    return None
+
 def is_token_valid_login(token: str) -> bool:
   """
   Check the JWT token for 'user_id' field and not being expired.
@@ -85,3 +94,7 @@ class TokenContents(TypedDict, total=False):
   session_id: str
   user_id: Optional[int]
   """present, when logged in."""
+  site_id: int
+  profile_index: Optional[int]
+  """present, when a profile is selected for the session."""
+  child_mode: bool

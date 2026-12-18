@@ -37,7 +37,31 @@ msgid "Profile"
 msgstr ""
 
 msgctxt "#32014"
-msgid "Which profile to watch with: its position in the 'Who is watching?' picker on dropout.tv (1 = first profile). PIN locked profiles are not supported."
+msgid "The dropout.tv profile to watch with. Empty means the account's default profile. PIN locked profiles are not supported."
+msgstr ""
+
+msgctxt "#32015"
+msgid "Choose profile..."
+msgstr ""
+
+msgctxt "#32016"
+msgid "Who is watching?"
+msgstr ""
+
+msgctxt "#32017"
+msgid "Default"
+msgstr ""
+
+msgctxt "#32018"
+msgid "Kids"
+msgstr ""
+
+msgctxt "#32019"
+msgid "PIN locked, not supported"
+msgstr ""
+
+msgctxt "#32020"
+msgid "PIN locked profiles are not supported yet. Please choose another profile."
 msgstr ""
 
 msgctxt "#32091"
@@ -61,7 +85,7 @@ msgid "Token Store File Path"
 msgstr ""
 
 msgctxt "#32096"
-msgid "Selected Profile File Path"
+msgid "Selected Profile Index"
 msgstr ""
 
 msgctxt "#32901"

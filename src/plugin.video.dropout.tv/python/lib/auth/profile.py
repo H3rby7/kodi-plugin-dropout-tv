@@ -2,12 +2,13 @@ from ..logger import getLogger
 logger = getLogger(__name__)
 
 import requests
-import xbmcplugin
 from typing import Optional
 from bs4 import BeautifulSoup
 
 from ..constants import PluginConstants
-from ..fs import load_selected_profile, store_selected_profile
+from ..html import get_window_token
+from ..settings import get_setting
+from .token import get_token_contents
 
 PROFILE_PICK_PATH = '/profile/pick'
 
@@ -20,25 +21,30 @@ def is_profile_pick_page(r: requests.Response) -> bool:
 
 def get_profile_index(constants: PluginConstants) -> int:
   """
-  Profile index from the settings.
-
-  The setting is 1-based (position in the 'Who is watching?' picker), the API is 0-based.
+  Index of the profile chosen in the settings ('Choose profile'), defaults to 0 (the account's default profile).
   """
-  setting = xbmcplugin.getSetting(constants.addon_handle, 'profile').strip()
   try:
-    return max(int(setting) - 1, 0)
+    return max(int(get_setting('profile_index').strip()), 0)
   except ValueError:
     return 0
 
 def needs_profile_selection(constants: PluginConstants, r: requests.Response) -> bool:
   """
   True, if the response is the profile picker or the session uses a different profile than configured.
+
+  The page's window.TOKEN tells which profile the session uses ('profile_index' claim).
   """
   if is_profile_pick_page(r):
     return True
-  selected = load_selected_profile(constants)
-  if selected != get_profile_index(constants):
-    logger.info(f"Session uses profile index {selected}, but settings want {get_profile_index(constants)}")
+  err, token = get_window_token(constants, r.text)
+  contents = get_token_contents(token) if not err else None
+  if not contents or contents.get('profile_index') is None:
+    # Cannot tell, assume it is fine
+    return False
+  selected = contents.get('profile_index')
+  wanted = get_profile_index(constants)
+  if selected != wanted:
+    logger.info(f"Session uses profile index {selected}, but settings want {wanted}")
     return True
   return False
 
@@ -75,10 +81,8 @@ def select_profile(constants: PluginConstants, session: requests.Session, pick_p
     },
   )
   if r.status_code == 404:
-    return f"Profile {profile_index + 1} does not exist, check the addon settings"
+    return "The chosen profile does not exist anymore, choose another one in the addon settings"
   if not r.ok:
     # e.g. PIN locked profiles are not supported
-    return f"Selecting profile {profile_index + 1} failed with status {r.status_code}"
-
-  store_selected_profile(constants, profile_index)
+    return f"Selecting the profile failed with status {r.status_code}"
   return None

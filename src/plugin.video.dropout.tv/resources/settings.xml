@@ -29,16 +29,29 @@
                 </setting>
             </group>
             <group id="2" label="">
-                <!-- ********************** PROFILE ********************** -->
-                <setting label="32013" type="integer" id="profile" help="32014">
+                <!-- ********************** PROFILE (read only, set by 'Choose profile') ********************** -->
+                <setting label="32013" type="string" id="profile_name" help="32014">
                     <level>0</level>
-                    <default>1</default>
+                    <default/>
+                    <enable>false</enable>
                     <constraints>
-                        <minimum>1</minimum>
-                        <step>1</step>
-                        <maximum>10</maximum>
+                        <allowempty>true</allowempty>
                     </constraints>
-                    <control type="spinner" format="integer"/>
+                    <control type="edit" format="string">
+                        <heading>32013</heading>
+                    </control>
+                </setting>
+
+                <!-- ********************** CHOOSE PROFILE ********************** -->
+                <setting label="32015" type="action" id="choose_profile" help="32014">
+                    <level>0</level>
+                    <data>RunPlugin(plugin://plugin.video.dropout.tv/?type=choose_profile)</data>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
                 </setting>
             </group>
         </category>
@@ -91,14 +104,11 @@
                         <heading>32094</heading>
                     </control>
                 </setting>
-                <!-- ********************** PROFILE FILE PATH ********************** -->
-                <setting label="32096" type="string"   id="profilefile" help="">
+                <!-- ********************** PROFILE INDEX (set by 'Choose profile') ********************** -->
+                <setting label="32096" type="integer"   id="profile_index" help="">
                     <level>4</level>
-                    <default>special://profile/addon_data/plugin.video.dropout.tv/profile.index</default>
-                    <constraints>
-                        <allowempty>false</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
+                    <default>0</default>
+                    <control type="edit" format="integer">
                         <heading>32096</heading>
                     </control>
                 </setting>

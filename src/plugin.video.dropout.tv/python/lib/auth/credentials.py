@@ -3,10 +3,10 @@ logger = getLogger(__name__)
 
 from typing import Optional, Tuple
 
-import xbmcplugin
 import xbmcaddon
 
 from ..constants import PluginConstants
+from ..settings import get_setting
 
 def get_credentials(constants: PluginConstants) -> Tuple[Optional[str], str, str]:
   """
@@ -14,8 +14,8 @@ def get_credentials(constants: PluginConstants) -> Tuple[Optional[str], str, str
 
   Returns: [ERR, email, password]
   """
-  email = xbmcplugin.getSetting(constants.addon_handle, 'email')
-  password = xbmcplugin.getSetting(constants.addon_handle, 'password')
+  email = get_setting('email')
+  password = get_setting('password')
   if not email or not password:
     xbmcaddon.Addon().openSettings()
     return "Missing Credentials", "", ""

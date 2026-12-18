@@ -3,15 +3,15 @@ logger = getLogger(__name__)
 
 from typing import Optional
 import xbmcvfs
-import xbmcplugin
 
 from ..constants import PluginConstants
+from ..settings import get_setting
 
 def _get_token_file_path(constants: PluginConstants):
   """
   Gets filepath for token store.
   """
-  path = xbmcplugin.getSetting(constants.addon_handle, 'tokenfile')
+  path = get_setting('tokenfile')
   logger.debug(f"Token file path is '{path}'.")
   return path
 

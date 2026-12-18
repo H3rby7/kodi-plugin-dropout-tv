@@ -3,18 +3,18 @@ logger = getLogger(__name__)
 
 import requests
 import xbmcvfs
-import xbmcplugin
 
 import json
 
 from ..constants import PluginConstants
+from ..settings import get_setting
 from requests.cookies import create_cookie
 
 def _get_cookie_file_path(constants: PluginConstants):
   """
   Gets filepath for cookie store.
   """
-  path = xbmcplugin.getSetting(constants.addon_handle, 'cookiefile')
+  path = get_setting('cookiefile')
   logger.debug(f"Cookie file path is '{path}'.")
   return path
 
