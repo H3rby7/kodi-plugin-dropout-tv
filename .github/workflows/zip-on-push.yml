@@ -5,7 +5,7 @@ env:
   SRC_DIR: src
   LICENSE_PATH: LICENSE.txt
   TAR_TARGET_DIR: plugin.video.dropout.tv
-  ZIP_NAME: plugin.video.dropout.tv-${{ github.ref_name }}
+  ZIP_NAME: plugin.video.dropout.tv-${{ github.ref_name }}.zip
 jobs:
   Zip:
     runs-on: ubuntu-latest
@@ -15,7 +15,7 @@ jobs:
       - name: Add LICENSE
         run: cp $LICENSE_PATH $SRC_DIR/$TAR_TARGET_DIR/$LICENSE_PATH
       - name: Create ZIP
-        run: zip -r $ZIP_NAME $SRC_DIR
+        run: zip -r $ZIP_NAME $SRC_DIR/$TAR_TARGET_DIR
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7
         with:
