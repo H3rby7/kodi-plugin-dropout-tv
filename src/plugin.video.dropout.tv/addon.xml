@@ -18,7 +18,7 @@
     <platform>all</platform>
     <license>GPL-3.0-only</license>
     <source>https://github.com/H3rby7/kodi-plugin-dropout-tv</source>
-    <news>v0.1.0 (26/11/2026)
+    <news>v0.1.0 [in development] (19/12/2026)
       [new] Browse featured items, series and seasons
       [new] Play videos (uses InputStream Adaptive, if installed)
       [new] Setting to choose the dropout.tv profile

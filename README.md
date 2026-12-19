@@ -4,6 +4,15 @@ A [Kodi](https://kodi.tv/) plugin to watch [Dropout TV](https://watch.dropout.tv
 
 Requires a valid subscription to dropout.tv.
 
+*This is a nieche hobby project, so there is no guarantee this plugin will work on your setup*
+
+## Installation / Update
+
+1. Visit the [Releases page](https://github.com/H3rby7/kodi-plugin-dropout-tv/releases)
+2. Download the `plugin.video.dropout.tv-(version).zip`
+3. Inside Kodi go to `Add-ons` and select `Install from zip file`.
+4. Select the downloaded `plugin.video.dropout.tv-(version).zip` file to install it.
+
 ## Features
 
 - Browse featured items, series and seasons
