@@ -54,8 +54,9 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: ${{ env.ZIP_NAME }}
+          skip-decompress: true
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          generate_release_notes: false
           files: ${{ env.ZIP_NAME }}
