@@ -1,6 +1,8 @@
-# Plugin
+# Dropout TV Kodi Plugin
 
-Actual plugin
+A [Kodi](https://kodi.tv/) plugin to watch [Dropout TV](https://watch.dropout.tv/help).
+
+Requires a valid subscription to dropout.tv.
 
 ## Image Sources
 

@@ -1,14 +1,20 @@
 name: Create ZIP
 run-name: Zip, zip, zipping on repo's '${{ github.ref }}'
 on: [push]
+env:
+  SRC_DIR: src
+  LICENSE_PATH: LICENSE.txt
+  TAR_TARGET_DIR: plugin.video.dropout.tv
 jobs:
   Zip:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
         uses: actions/checkout@v6
+      - name: Add LICENSE
+        run: cp $LICENSE_PATH $SRC_DIR/$TAR_TARGET_DIR/$LICENSE_PATH
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: plugin.video.dropout.tv-0.1.0-alpha
-          path: ${{ github.workspace }}/src
+          path: ${{ github.workspace }}/$SRC_DIR
