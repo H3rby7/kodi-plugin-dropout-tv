@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref_type == 'tag'
     needs: Zip
+    permissions:
+      contents: write
     steps:
       - name: Download packaged ZIP
         uses: actions/download-artifact@v8
