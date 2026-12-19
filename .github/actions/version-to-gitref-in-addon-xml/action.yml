@@ -8,7 +8,7 @@ runs:
   using: "composite"
   steps:
     - name: Set version to ${{ github.ref_name }} in addon.xml
-      run: sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1$${VERSION#v}\3|g' $ADDON_XML_PATH
+      run: sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1${VERSION#v}\3|g' $ADDON_XML_PATH
       shell: bash
       env:
         ADDON_XML_PATH: ${{ inputs.path_to_addon_xml }}
