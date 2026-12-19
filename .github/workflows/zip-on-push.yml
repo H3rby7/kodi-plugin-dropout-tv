@@ -37,19 +37,18 @@ jobs:
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7
         with:
-          name: zip
           path: ${{ env.ZIP_NAME }}
           archive: false
   Release:
     runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
     needs: Zip
     steps:
       - name: Download packaged ZIP
         uses: actions/download-artifact@v5
         with:
-          name: zip
+          name: ${{ env.ZIP_NAME }}
       - name: Release
-        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
