@@ -1,6 +1,5 @@
 name: 'Version to Git REF in addon.xml'
 description: 'Set the <addon version> to GIT REF in the addon.xml file.'
-inputs:
 runs:
   using: "composite"
   steps:
