@@ -15,7 +15,7 @@ jobs:
       - name: Add LICENSE
         run: cp $LICENSE_PATH $SRC_DIR/$TAR_TARGET_DIR/$LICENSE_PATH
       - name: Create ZIP
-        run: zip -r -j $ZIP_NAME $SRC_DIR/$TAR_TARGET_DIR/
+        run: zip -r -j $ZIP_NAME $SRC_DIR/*
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7
         with:
