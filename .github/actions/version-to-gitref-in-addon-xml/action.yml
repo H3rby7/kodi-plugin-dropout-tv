@@ -5,3 +5,4 @@ runs:
   steps:
     - name: Set version to ${{ github.ref_name }} in addon.xml
       run: sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1${{ github.ref_name }}\3|g' addon.xml
+      shell: bash
