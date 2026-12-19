@@ -19,4 +19,3 @@ runs:
       shell: bash
       env:
         ADDON_XML_PATH: ${{ inputs.path_to_addon_xml }}
-        VERSION: ${{ github.ref_name }}
