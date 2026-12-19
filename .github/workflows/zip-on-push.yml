@@ -13,6 +13,8 @@ jobs:
     - name: Check out repository code
       uses: actions/checkout@v7
     - uses: ./.github/actions/version-to-gitref-in-addon-xml
+      with:
+        path_to_addon_xml: $SRC_DIR/$TAR_TARGET_DIR/addon.xml
     - name: XML Schema validation of addon.xml
       uses: ChristophWurst/xmllint-action@v1
       with:
@@ -30,6 +32,8 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v7
       - uses: ./.github/actions/version-to-gitref-in-addon-xml
+        with:
+          path_to_addon_xml: $SRC_DIR/$TAR_TARGET_DIR/addon.xml
       - name: Add LICENSE
         run: cp $LICENSE_PATH $SRC_DIR/$TAR_TARGET_DIR/$LICENSE_PATH
       - name: Create ZIP

@@ -1,8 +1,14 @@
 name: 'Version to Git REF in addon.xml'
 description: 'Set the <addon version> to GIT REF in the addon.xml file.'
+inputs:
+  path_to_addon_xml:
+    description: 'Path to the addon.xml file'
+    required: true
 runs:
   using: "composite"
   steps:
     - name: Set version to ${{ github.ref_name }} in addon.xml
-      run: sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1${{ github.ref_name }}\3|g' addon.xml
+      run: sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1${{ github.ref_name }}\3|g' $ADDON_XML_PATH
       shell: bash
+      env:
+        ADDON_XML_PATH: ${{ inputs.path_to_addon_xml }}
