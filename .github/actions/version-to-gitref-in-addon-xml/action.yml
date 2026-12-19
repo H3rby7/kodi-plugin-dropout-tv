@@ -15,7 +15,7 @@ runs:
         VERSION: ${{ github.ref_name }}
     - name: Set version to ${{ github.ref_name }} in addon.xml
       run: |
-        sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1$VERSION\3|g' $ADDON_XML_PATH
+        sed -i -E 's|(<addon.*version=")([^"]*)(".*>)|\1"$VERSION"\3|g' $ADDON_XML_PATH
       shell: bash
       env:
         ADDON_XML_PATH: ${{ inputs.path_to_addon_xml }}
