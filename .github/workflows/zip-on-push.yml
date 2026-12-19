@@ -51,7 +51,7 @@ jobs:
     needs: Zip
     steps:
       - name: Download packaged ZIP
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ env.ZIP_NAME }}
           skip-decompress: true
@@ -59,4 +59,5 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: false
+          fail_on_unmatched_files: true
           files: ${{ env.ZIP_NAME }}
