@@ -10,7 +10,9 @@ Requires a valid subscription to dropout.tv.
 - Play videos (HLS)
 - Choose which dropout.tv profile to watch with (addon settings, PIN locked profiles are not supported)
 
-## Installation
+## Developing
+
+### Installation
 
 1. Create the zip with `zip_to_homedir.bat` (Kodi caches the zip, restart Kodi after each change)
 2. In Kodi: *Add-ons* > *Install from zip file*
@@ -18,26 +20,24 @@ Requires a valid subscription to dropout.tv.
 4. Recommended: install *InputStream Adaptive* (*Add-ons* > *Install from repository* > *VideoPlayer InputStream*).
    Without it, Kodi's built-in player is used.
 
-# Developing
-
-## Tooling
+### Tooling
 
 ```sh
 # Validate addon.xml and settings.xml
 docker-compose -f dev/tooling/docker-compose.yml up --build
 ```
-# Links
+### Links
 
-## Language
+#### Language
 
 https://raw.githubusercontent.com/xbmc/xbmc/master/addons/resource.language.en_gb/resources/strings.po
 
 https://kodi.wiki/view/Language_support
 
-## Module Addons
+#### Module Addons
 
 https://kodi.wiki/view/Category:Add-on_libraries/modules
 
-## Good and Mature Example
+#### Good and Mature Example
 
 https://github.com/anxdpanic/plugin.video.youtube
