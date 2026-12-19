@@ -2,13 +2,10 @@ from ..logger import getLogger
 logger = getLogger(__name__)
 
 import requests
+import base64
+import json
+import time
 from typing import Optional, Tuple, List, TypedDict, cast
-
-try:  # Python 3
-  import jwt
-except ImportError:  # Python 2
-  # The package is named pyjwt in Kodi: https://github.com/lottaboost/script.module.pyjwt/pull/1
-  import pyjwt as jwt # pyright: ignore[reportMissingImports]
 
 from .login import login
 
@@ -16,13 +13,53 @@ from ..constants import PluginConstants
 from ..html import get_window_token
 from ..fs import store_cookies_from_session, load_token, store_token
 
+class InvalidTokenError(Exception):
+    pass
+
+
+class ExpiredSignatureError(InvalidTokenError):
+    pass
+
+
+def decode_jwt(token: str, verify_exp: bool = True) -> dict:
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            raise InvalidTokenError("Invalid JWT structure")
+
+        # Decode payload (second JWT segment)
+        payload = parts[1]
+        payload += "=" * (-len(payload) % 4)
+
+        content = json.loads(base64.urlsafe_b64decode(payload))
+
+        if not isinstance(content, dict):
+            raise InvalidTokenError("Invalid JWT payload")
+
+        # Optionally check expiration
+        if verify_exp and "exp" in content:
+            exp = content["exp"]
+
+            if isinstance(exp, bool) or not isinstance(exp, (int, float)):
+                raise InvalidTokenError("Invalid expiration claim")
+
+            if exp <= time.time():
+                raise ExpiredSignatureError("Token expired")
+
+        return content
+
+    except InvalidTokenError:
+        raise
+    except Exception as e:
+        raise InvalidTokenError(str(e)) from e
+
 def get_token_contents(token: str) -> Optional["TokenContents"]:
   """
   Decode the JWT token (without verification), returns None if it cannot be decoded.
   """
   try:
-    return cast(TokenContents, jwt.decode(token, options={"verify_signature": False, "verify_exp": False}))
-  except jwt.InvalidTokenError:
+    return cast(TokenContents, decode_jwt(token, verify_exp=False))
+  except InvalidTokenError:
     return None
 
 def is_token_valid_login(token: str) -> bool:
@@ -34,14 +71,14 @@ def is_token_valid_login(token: str) -> bool:
   Returns FALSE, if not logged in or expired
   """
   try:
-    content: TokenContents = cast(TokenContents, jwt.decode(token,options={"verify_signature": False, "verify_exp": True}))
+    content: TokenContents = cast(TokenContents, decode_jwt(token, verify_exp=True))
     if content.get("user_id"):
       logger.debug(f"Token is valid")
       return True
     logger.debug(f"Token does not contain 'user_id'")
-  except jwt.ExpiredSignatureError:
+  except ExpiredSignatureError:
     logger.debug(f"Token expired")
-  except jwt.InvalidTokenError:
+  except InvalidTokenError:
     logger.debug(f"Token invalid")
   return False
 

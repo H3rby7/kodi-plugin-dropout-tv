@@ -4,7 +4,6 @@
     <import addon="xbmc.python" version="3.0.0"/>
     <import addon="script.module.requests" version="2.31.0" />
     <import addon="script.module.beautifulsoup4" version="4.12.0" />
-    <import addon="script.module.pyjwt" version="2.8.0" />
     <!-- Optional: used to play the HLS stream if installed, otherwise Kodi's built-in player is used -->
     <import addon="inputstream.adaptive" version="19.0.0" optional="true"/>
   </requires>
