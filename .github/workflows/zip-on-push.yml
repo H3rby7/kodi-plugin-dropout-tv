@@ -20,7 +20,7 @@ jobs:
     - name: XML Schema validation of settings.xml
       uses: ChristophWurst/xmllint-action@v1
       with:
-        xml-file: ./src/plugin.video.dropout.tv/settings.xml
+        xml-file: ./src/plugin.video.dropout.tv/resources/settings.xml
         xml-schema-file: ./dev/tooling/schema/settings.xsd
   Zip:
     runs-on: ubuntu-latest
