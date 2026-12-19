@@ -5,6 +5,7 @@ env:
   SRC_DIR: src
   LICENSE_PATH: LICENSE.txt
   TAR_TARGET_DIR: plugin.video.dropout.tv
+  ZIP_NAME: plugin.video.dropout.tv-${{ github.ref_name }}
 jobs:
   Zip:
     runs-on: ubuntu-latest
@@ -13,8 +14,16 @@ jobs:
         uses: actions/checkout@v7
       - name: Add LICENSE
         run: cp $LICENSE_PATH $SRC_DIR/$TAR_TARGET_DIR/$LICENSE_PATH
+      - name: Create ZIP
+        run: zip -r $env.ZIP_NAME $env.SRC_DIR
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7
         with:
-          name: plugin.video.dropout.tv-0.1.0-alpha
-          path: ${{ env.SRC_DIR }}
+          path: ${{ env.ZIP_NAME }}
+          archive: false
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: ${{ env.ZIP_NAME }}
